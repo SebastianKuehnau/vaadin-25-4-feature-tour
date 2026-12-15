@@ -40,7 +40,7 @@ public class DownloadsView extends ShowcasePage {
         super("Downloads Everywhere",
                 "Start a download, or open content in a new tab, from a click on any component. No Anchor around a "
                         + "button anymore: the component keeps its look, keyboard handling and click listeners.",
-                "https://vaadin.com/docs/next/flow/advanced/downloads");
+                "https://vaadin.com/docs/latest/flow/advanced/downloads");
 
         add(status);
 
@@ -97,7 +97,7 @@ public class DownloadsView extends ShowcasePage {
         Download.onClick(poster, DownloadHandler.forClassResource(DownloadsView.class, "/media/poster.jpg"),
                 DownloadTarget.NEW_TAB);
         var docs = new Button("Open the 25.4 docs", VaadinIcon.BOOK.create());
-        Download.onClick(docs, "https://vaadin.com/docs/next", DownloadTarget.NEW_TAB);
+        Download.onClick(docs, "https://vaadin.com/docs/latest", DownloadTarget.NEW_TAB);
 
         var row = new FlexLayout(poster, docs);
         row.addClassName("showcase-row");
@@ -107,10 +107,10 @@ public class DownloadsView extends ShowcasePage {
                 row, """
                         Download.onClick(poster, DownloadHandler.forClassResource(..., "/media/poster.jpg"),
                                 **DownloadTarget.NEW_TAB**);
-                        Download.onClick(docs, "https://vaadin.com/docs/next", **DownloadTarget.NEW_TAB**);
+                        Download.onClick(docs, "https://vaadin.com/docs/latest", **DownloadTarget.NEW_TAB**);
                         """);
-        addNote("Beta 2: the release notes mention OpenInNewTab.onClick(), but there is no such public class yet. "
-                + "Download.onClick(component, handler, DownloadTarget.NEW_TAB) does the same today.", true);
+        addNote("The release notes call this OpenInNewTab.onClick(). The released API is "
+                + "Download.onClick(component, handler, DownloadTarget.NEW_TAB).");
     }
 
     class ExportButton extends Button {

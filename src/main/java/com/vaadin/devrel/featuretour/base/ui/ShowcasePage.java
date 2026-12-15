@@ -57,7 +57,7 @@ public abstract class ShowcasePage extends VerticalLayout {
         }
     }
 
-    /** A note box. A warning note is for features that are not yet usable in this beta. */
+    /** A note box. A warning note is for features that are not yet usable in this release. */
     static class Note extends Div {
         Note(String text, boolean warning) {
             super(new Paragraph(text));
@@ -85,7 +85,7 @@ public abstract class ShowcasePage extends VerticalLayout {
 
     /**
      * Adds a note box. A warning note is used for features that are not yet
-     * usable in this beta.
+     * usable in this release.
      */
     protected Div addNote(String text, boolean warning) {
         var note = new Note(text, warning);

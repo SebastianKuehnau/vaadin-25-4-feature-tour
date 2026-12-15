@@ -12,11 +12,11 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The AI Grid pages through the DatabaseProvider defaults. This checks them
+ * The AI Grid pages through the QueryExecutor defaults. This checks them
  * against the H2 sales table without an LLM.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
-class PagingDatabaseProviderTest {
+class PagingQueryExecutorTest {
 
     @Autowired
     SalesDatabase database;
@@ -24,7 +24,7 @@ class PagingDatabaseProviderTest {
     @Test
     void pages_and_counts_through_the_default_methods() {
         var log = new ArrayList<String>();
-        var provider = new PagingDatabaseProvider(database.readOnlyDataSource(), log::add);
+        var provider = new PagingQueryExecutor(database.readOnlyDataSource(), log::add);
         String sql = "SELECT id, revenue FROM sales";
 
         assertThat(provider.count(sql)).isEqualTo(1500);

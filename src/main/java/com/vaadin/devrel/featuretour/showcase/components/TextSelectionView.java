@@ -32,7 +32,7 @@ public class TextSelectionView extends ShowcasePage {
         super("Text Selection",
                 "Select text or move the cursor in Text Field, Text Area, Password Field and Big Decimal Field from "
                         + "Java. All of them implement HasTextSelection.",
-                "https://vaadin.com/docs/next/components/text-field");
+                "https://vaadin.com/docs/latest/components/text-field");
 
         addValidationDemo();
         addPlayground();
@@ -56,8 +56,7 @@ public class TextSelectionView extends ShowcasePage {
             // The result is about the value that was saved, so it goes away when the user edits
             version.setValueChangeMode(ValueChangeMode.LAZY);
             version.addValueChangeListener(e -> result.setText(""));
-            // Enter saves, as the primary button suggests. A declared filter keeps it
-            // CSP-safe, unlike a click shortcut, which still sends string JavaScript in beta 2.
+            // Enter saves, as the primary button suggests. The filter is declared, so it's CSP-safe
             version.getElement().addEventListener("keydown", e -> validate())
                     .setFilterExpression(DeclaredJsView.FILTERS.isKey("Enter"));
         }
@@ -71,7 +70,7 @@ public class TextSelectionView extends ShowcasePage {
                 return;
             }
             version.setErrorMessage("\"" + value.substring(bad) + "\" doesn't fit, it's selected for you. "
-                    + "Expected something like 25.4.0 or 25.4.0-beta2.");
+                    + "Expected something like 25.4.0 or 25.4.0-rc1.");
             version.setInvalid(true);
             version.focus();
             version.setSelectionRange(bad, value.length());
@@ -121,9 +120,9 @@ public class TextSelectionView extends ShowcasePage {
         SelectionButtons(TextField field) {
             this.field = field;
             add(action("selectAll()", field::selectAll),
-                    action("Select \"beta2\"", () -> {
-                        int start = field.getValue().indexOf("beta2");
-                        field.setSelectionRange(start, start + "beta2".length());
+                    action("Select \"25.4.0\"", () -> {
+                        int start = field.getValue().indexOf("25.4.0");
+                        field.setSelectionRange(start, start + "25.4.0".length());
                     }),
                     action("Cursor to start", () -> field.setCursorPosition(0)),
                     action("Cursor to end", () -> field.setCursorPosition(field.getValue().length())));
@@ -139,7 +138,7 @@ public class TextSelectionView extends ShowcasePage {
     }
 
     private void addPlayground() {
-        var playground = new TextField("Playground", "Vaadin 25.4.0-beta2 feature tour", "");
+        var playground = new TextField("Playground", "Vaadin 25.4.0 feature tour", "");
         playground.setWidth("24rem");
         playground.setTestId("playground");
         addDemo("Playground",
@@ -148,9 +147,9 @@ public class TextSelectionView extends ShowcasePage {
                         class SelectionButtons extends FlexLayout {
                             SelectionButtons(TextField field) {
                                 add(action("selectAll()", field::**selectAll**),
-                                        action("Select \"beta2\"", () -> {
-                                            int start = field.getValue().indexOf("beta2");
-                                            field.**setSelectionRange(start, start + "beta2".length())**;
+                                        action("Select \"25.4.0\"", () -> {
+                                            int start = field.getValue().indexOf("25.4.0");
+                                            field.**setSelectionRange(start, start + "25.4.0".length())**;
                                         }),
                                         action("Cursor to start", () -> field.**setCursorPosition(0)**),
                                         action("Cursor to end", () -> field.**setCursorPosition(field.getValue().length())**));

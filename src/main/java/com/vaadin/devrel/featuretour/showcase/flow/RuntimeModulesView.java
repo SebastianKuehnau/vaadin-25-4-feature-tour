@@ -25,7 +25,7 @@ public class RuntimeModulesView extends ShowcasePage {
     public RuntimeModulesView() {
         super("Runtime ES Modules",
                 "Load an ES module at runtime as a <script type=\"module\">, without bundling it.",
-                "https://vaadin.com/docs/next/flow/advanced/loading-resources");
+                "https://vaadin.com/docs/latest/flow/advanced/loading-resources");
 
         var clock = new TourClock();
         clock.setTestId("tour-clock");

@@ -34,16 +34,16 @@ public class HomeView extends VerticalLayout {
     /** Title, lead text and links to the release notes and docs. */
     static class Hero extends Div {
         Hero() {
-            var eyebrow = new Span("Beta 2 · Curated by Vaadin DevRel");
+            var eyebrow = new Span("25.4.0 · Curated by Vaadin DevRel");
             eyebrow.addClassName("home-eyebrow");
             add(eyebrow,
                     new H1("What's new in Vaadin 25.4"),
                     new Paragraph("A hands-on tour of the release: security, framework APIs, components, AI and "
                             + "tooling. Every page is a live demo with the Java code behind it."),
                     new HorizontalLayout(
-                            new ExternalLink("https://github.com/vaadin/platform/releases/tag/25.4.0-beta2",
+                            new ExternalLink("https://github.com/vaadin/platform/releases/tag/25.4.0",
                                     "Release notes"),
-                            new ExternalLink("https://vaadin.com/docs/next", "Docs for the next release")));
+                            new ExternalLink("https://vaadin.com/docs/latest", "Documentation")));
             addClassName("home-hero");
         }
     }

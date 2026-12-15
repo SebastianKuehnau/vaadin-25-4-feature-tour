@@ -11,14 +11,14 @@ import java.util.stream.Collectors;
 /**
  * The JDBC provider of the AI demos, reporting the pages and counts that the
  * AI Grid asks for while it loads rows lazily. The paging itself is the
- * default of DatabaseProvider: the SQL is wrapped with ORDER BY, LIMIT and
+ * default of QueryExecutor: the SQL is wrapped with ORDER BY, LIMIT and
  * OFFSET.
  */
-class PagingDatabaseProvider extends JdbcDatabaseProvider {
+class PagingQueryExecutor extends JdbcQueryExecutor {
 
     private final SerializableConsumer<String> log;
 
-    PagingDatabaseProvider(DataSource readOnlyDataSource, SerializableConsumer<String> log) {
+    PagingQueryExecutor(DataSource readOnlyDataSource, SerializableConsumer<String> log) {
         super(readOnlyDataSource);
         this.log = log;
     }

@@ -2,17 +2,17 @@
 
 *A Vaadin DevRel demo app.*
 
-A hands-on tour of [Vaadin 25.4](https://github.com/vaadin/platform/releases/tag/25.4.0-beta2): every page is a live
+A hands-on tour of [Vaadin 25.4](https://github.com/vaadin/platform/releases/tag/25.4.0): every page is a live
 demo of one release feature, with the Java code behind it and a link to the documentation. The successor of the
 [Vaadin 25.3 Feature Tour](https://github.com/SebastianKuehnau/vaadin-25-3-feature-tour).
 
-Built with Vaadin Flow 25.4.0-beta2, Spring Boot 4.2 and the Aura theme.
+Built with Vaadin Flow 25.4.0, Spring Boot 4.2 and the Aura theme.
 
 ## What's inside
 
 | Area | Page | Feature | License |
 |---|---|---|---|
-| Security | Strict CSP | `vaadin.csp` = `off` / `warn` / `strict`, a legacy string `executeJs` next to its declared replacement, CSP warnings captured live | Free |
+| Security | Strict CSP | `vaadin.contentSecurityPolicy` = `off` / `warn` / `strict`, a legacy string `executeJs` next to its declared replacement, CSP warnings captured live | Free |
 | | Declared JavaScript | `@JsDefinition` + `@JsExpression`, typed `JavaScriptResult<T>` (clipboard, a record), `DomEventFilter` + `addEventDataPath()`, old vs. new | Free |
 | Flow | Media & Native Form | `Video`, `Audio`, `Source` from range-enabled `DownloadHandler`s with a live log of byte ranges, `NativeForm` login | Free |
 | | Downloads Everywhere | `Download.onClick()` on a Card, `DownloadTarget.NEW_TAB`, `Button.setDownloadHandler()`, Menu Bar and Context Menu items | Free |
@@ -30,15 +30,14 @@ Built with Vaadin Flow 25.4.0-beta2, Spring Boot 4.2 and the Aura theme.
 | | Now Stable | Switch and Breadcrumbs without feature flags | Free |
 | | Camera Capture | `UploadButton.setCapture()` opens the phone camera, with an `UploadDropZone` and `UploadFileList` sharing one `UploadManager` | Free |
 | | Component Polish | Heading levels (Dialog, Confirm Dialog, Card), Dialog `aria-describedby`, `findTabContaining()`, `Notification.getText()`, Slider variants | Free |
-| AI | AI Grid Paging | `GridAIController` paging through `DatabaseProvider.executeQuery(sql, QueryPage)` and `count(sql)`, `submitDisabled` | Commercial, preview |
+| AI | AI Grid Paging | `GridAiController` paging through `QueryExecutor.executeQuery(sql, QueryPage)` and `count(sql)`, `submitDisabled` | Commercial |
 | Tooling | Copilot 25.4 | Guided page: Browserless tests from the recorder, Kotlin views, auto-responsive Form Layout, Component Gallery, drilldown, optimistic updates | – |
 | | Under the Hood | Hilla TypeScript in Java, leaner `vaadin-spring`, Node.js 26, Spring Boot 4.2, CDI/Quarkus versioning, breaking changes | – |
 
 ## Running the app
 
 Requirements: Java 21 or later. Maven and Node.js are handled by the wrapper and the Vaadin plugin (it downloads
-Node.js 26 into `~/.vaadin` if needed). 25.4 is a pre-release: the `vaadin-prereleases` repository is configured in
-`pom.xml`.
+Node.js 26 into `~/.vaadin` if needed).
 
 ```bash
 ./mvnw
@@ -46,14 +45,14 @@ Node.js 26 into `~/.vaadin` if needed). 25.4 is a pre-release: the `vaadin-prere
 
 Then open http://localhost:8888. Set `PORT` to use a different port.
 
-The app runs with `vaadin.csp=warn`. Switch the mode with `VAADIN_CSP`:
+The app runs with `vaadin.contentSecurityPolicy=warn`. Switch the mode with `VAADIN_CSP`:
 
 ```bash
 VAADIN_CSP=strict ./mvnw
 ```
 
 Commercial features (PDF Viewer, AI Grid) ask for a Vaadin license in the browser the first time you use them. A
-[free trial](https://vaadin.com/trial) works. The PDF Viewer and the AI features are previews and are enabled in
+[free trial](https://vaadin.com/trial) works. The PDF Viewer is a preview and is enabled in
 `src/main/resources/vaadin-featureflags.properties`.
 
 ### AI demos
@@ -94,7 +93,7 @@ window of its own in each test. Highlights:
 - `UploadButton`, `UploadDropZone` and `UploadFileList` testers with successful, failed, aborted and rejected uploads
 - Dedicated tests for Text Selection (it checks the declared `setSelectionRange` call), Button `UNTIL_RESPONSE` and
   Labels Aside
-- The `DatabaseProvider` paging defaults behind the AI Grid, against H2 without an LLM
+- The `QueryExecutor` paging defaults behind the AI Grid, against H2 without an LLM
 - A smoke test that opens every page
 
 ## Project structure
@@ -123,39 +122,35 @@ src/main/resources
 Every page declares its area with `@Menu(parent = ...)` and its card text and badges with `@ShowcaseInfo`. The side
 nav, the Home page and the area pages are all built from `MenuConfiguration.getMenuEntriesTree()`.
 
-## Known gaps in beta2
+## Notes on 25.4.0
 
-What didn't work as announced, or couldn't be verified while building this tour:
+Where the release differs from its release notes, or from what you might expect:
 
-- **`OpenInNewTab.onClick()`** from the release notes is not public API in beta2 (only an internal
-  `OpenInNewTabAction`). The Downloads page uses `Download.onClick(component, handler, DownloadTarget.NEW_TAB)`, which
-  does the same, and says so on the page.
-- **Strict CSP is not production-only.** `vaadin.csp=strict` makes string JavaScript throw `CspViolationException`
-  in development mode too; only the nonce-based `Content-Security-Policy` header is limited to production. Vaadin's
-  own event filters for double/single click listeners and keyboard shortcuts still use `eval` and throw in strict
-  mode (documented in `CspMode`).
+- **The CSP property is `vaadin.contentSecurityPolicy`.** The release notes still call it `vaadin.csp`, its name in the
+  betas.
+- **Strict CSP also matters in development.** String JavaScript throws `ContentSecurityPolicyViolationException` in both
+  modes. The browser enforces the policy in production only; in development, and with `warn`, it's sent as
+  `Content-Security-Policy-Report-Only`. `FontSources` adds the origins of the app's Google font to the policy.
+- **`OpenInNewTab.onClick()`** from the release notes is not public API. Use
+  `Download.onClick(component, handler, DownloadTarget.NEW_TAB)`, as the Downloads page does.
+- **`DatabaseProvider` is now `QueryExecutor`**, and the AI classes are named `Ai...` and `Llm...` instead of `AI...` and
+  `LLM...`. The AI integration is no longer a preview, so it needs no feature flag.
 - **`NavigationEndedEvent` has no duration.** The Lifecycle page pairs it with `NavigationStartedEvent` per UI.
-  `RequestStartedEvent` has no session, and the first request of a page load starts before the session exists.
+  The first request of a page load starts before the session exists.
 - **`RouteConfiguration.getUrl()` with query parameters** only exists as `getUrl(target, RouteParameters,
   QueryParameters)`; pass `RouteParameters.empty()`.
 - **Browserless**: `reload()` reports the new navigation with the trigger `PROGRAMMATIC`, not `REFRESH`.
   A button locator's `click()` runs the before-response callbacks itself, so an `UNTIL_RESPONSE` button is enabled again when
-  `click()` returns (the test checks the disabled state from a click listener). There is no tester API for text
-  selection; the test inspects the pending `JsCall` instead.
-- **Not verified in the environment this tour was built in:**
-  - PDF Viewer rendering and a production build (`./mvnw package`): the available license key does not cover
-    `vaadin-pdf-viewer` 25.4.0-beta1, so the viewer showed the license notice and the production build stopped at the
-    license check. Consequently, the production CSP header was not checked either.
-  - AI Grid paging with a live LLM (no API key). The paging defaults are covered by `PagingDatabaseProviderTest`.
-  - The Copilot features (guided page only).
-  - Docs links: `vaadin.com` was not reachable. Links that appear in the beta2 release notes are used as is; the others
-    (`flow/routing/menu`, `components/pdf-viewer`, `components/grid`, `components/dialog`, `components/switch`,
-    `flow/ai-support/ai-powered-grid`, `flow/advanced/session-lock-and-rpc-listeners`,
-    `flow/binding-data/components-binder-validation`) follow the 25.3 tour's paths under `docs/next` and may move.
+  `click()` returns (the test checks the disabled state from a click listener).
+- **Not verified** when this tour was upgraded to 25.4.0, because no license covering the commercial components and no
+  LLM API key were available: PDF Viewer rendering, the AI Grid page, a production build
+  with the commercial components (strict CSP was checked in one without them), and the Copilot features (guided page
+  only).
+  The paging defaults of the AI Grid are covered by `PagingQueryExecutorTest`.
 
 ## Links
 
-- [Release notes 25.4.0-beta2](https://github.com/vaadin/platform/releases/tag/25.4.0-beta2)
-- [Release notes 25.4.0-beta1](https://github.com/vaadin/platform/releases/tag/25.4.0-beta1)
-- [Vaadin documentation (next)](https://vaadin.com/docs/next)
+- [Release notes 25.4.0](https://github.com/vaadin/platform/releases/tag/25.4.0)
+- [Upgrading from 25.3 to 25.4](https://vaadin.com/docs/latest/upgrading/25-3-to-25-4)
+- [Vaadin documentation](https://vaadin.com/docs/latest)
 - [Vaadin 25.3 Feature Tour](https://github.com/SebastianKuehnau/vaadin-25-3-feature-tour)

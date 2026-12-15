@@ -28,7 +28,7 @@ public class MenusView extends ShowcasePage {
         super("Hierarchical Menus",
                 "MenuConfiguration.getMenuEntriesTree() returns the menu as a tree instead of a flat list. "
                         + "The side nav of this app is built from it: every page names its area with @Menu(parent = ...).",
-                "https://vaadin.com/docs/next/flow/routing/menu");
+                "https://vaadin.com/docs/latest/building-apps/views/add-navi-menu");
 
         addTreeDemo();
         addParentDemo();

@@ -5,9 +5,9 @@ import com.vaadin.devrel.featuretour.base.ui.ShowcaseInfo;
 import com.vaadin.devrel.featuretour.base.ui.StatusText;
 import com.vaadin.devrel.featuretour.base.ui.Tier;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.ai.grid.AIDataRow;
-import com.vaadin.flow.component.ai.grid.GridAIController;
-import com.vaadin.flow.component.ai.orchestrator.AIOrchestrator;
+import com.vaadin.flow.component.ai.grid.AiDataRow;
+import com.vaadin.flow.component.ai.grid.GridAiController;
+import com.vaadin.flow.component.ai.orchestrator.AiOrchestrator;
 import com.vaadin.flow.component.checkbox.Switch;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.messages.MessageInput;
@@ -19,8 +19,8 @@ import com.vaadin.flow.router.Route;
 @Route("ai-grid-paging")
 @PageTitle("AI Grid Paging")
 @Menu(title = "AI Grid Paging", parent = AiArea.class, order = 1)
-@ShowcaseInfo(summary = "The AI Grid pages through your DatabaseProvider; Message Input blocks submits while busy.",
-        tiers = {Tier.COMMERCIAL, Tier.PREVIEW})
+@ShowcaseInfo(summary = "The AI Grid pages through your QueryExecutor; Message Input blocks submits while busy.",
+        tiers = Tier.COMMERCIAL)
 public class AiGridView extends AiPage {
 
     static final String SYSTEM_PROMPT = """
@@ -28,7 +28,7 @@ public class AiGridView extends AiPage {
             Round money to whole euros. Don't add a LIMIT unless the user asks for one: the grid pages by itself.
             """;
 
-    final Grid<AIDataRow> grid = new ResultGrid();
+    final Grid<AiDataRow> grid = new ResultGrid();
     final MessageInput input = new MessageInput();
     final LogTable pagingLog = new LogTable("Page requests from the grid appear here. Scroll the grid to load more.", 12);
     final StatusText status = new StatusText("ai-status");
@@ -36,16 +36,16 @@ public class AiGridView extends AiPage {
     public AiGridView(AiSupport ai, SalesDatabase database) {
         super(ai, "AI Grid Paging",
                 "The AI Grid no longer loads the whole result of the LLM's query. It pages lazily through your "
-                        + "DatabaseProvider, so \"show all orders\" works on large tables too.",
-                "https://vaadin.com/docs/next/flow/ai-support/ai-powered-grid",
-                Tier.COMMERCIAL, Tier.PREVIEW);
+                        + "QueryExecutor, so \"show all orders\" works on large tables too.",
+                "https://vaadin.com/docs/latest/flow/ai-support/ai-powered-grid",
+                Tier.COMMERCIAL);
 
         addGridDemo(ai, database);
         addSubmitDisabledDemo();
     }
 
     /** Shows whatever the LLM's query returns. */
-    static class ResultGrid extends Grid<AIDataRow> {
+    static class ResultGrid extends Grid<AiDataRow> {
         ResultGrid() {
             setHeight("22rem");
             setEmptyStateText("Ask for example: show all orders from 2026 with the newest first");
@@ -60,11 +60,11 @@ public class AiGridView extends AiPage {
 
         if (ai.isConfigured()) {
             UI ui = UI.getCurrentOrThrow();
-            var provider = new PagingDatabaseProvider(database.readOnlyDataSource(),
+            var provider = new PagingQueryExecutor(database.readOnlyDataSource(),
                     line -> ui.access(() -> pagingLog.log(line)));
-            AIOrchestrator.builder(ai.newProvider(), SYSTEM_PROMPT)
+            AiOrchestrator.builder(ai.newProvider(), SYSTEM_PROMPT)
                     .withInput(input)
-                    .withController(new GridAIController(grid, provider))
+                    .withController(new GridAiController(grid, provider))
                     .withRequestListener(event -> status.setText("⏳ Thinking… (submit is disabled meanwhile)"))
                     .withResponseListener(event -> ui.access(() -> status.setText("✅ Done")))
                     .build();
@@ -72,11 +72,11 @@ public class AiGridView extends AiPage {
             input.setEnabled(false);
         }
 
-        addDemo("Lazy loading through your DatabaseProvider",
-                "The sales table has 1,500 rows. Ask for all of them and scroll: the grid asks the provider for one page "
+        addDemo("Lazy loading through your QueryExecutor",
+                "The sales table has 1,500 rows. Ask for all of them and scroll: the grid asks the executor for one page "
                         + "at a time and for the total count. While the LLM works, the orchestrator disables submitting.",
                 new VerticalLayout(input, status, grid, pagingLog), """
-                        class JdbcDatabaseProvider implements DatabaseProvider {
+                        class JdbcQueryExecutor implements QueryExecutor {
                             public String getSchema() { ... }
                             public List<Map<String, Object>> executeQuery(String sql) { ... }
 
@@ -85,9 +85,9 @@ public class AiGridView extends AiPage {
                             // **count(String sql)**                        -> SELECT COUNT(*) FROM (sql)
                         }
 
-                        AIOrchestrator.builder(llmProvider, SYSTEM_PROMPT)
+                        AiOrchestrator.builder(llmProvider, SYSTEM_PROMPT)
                                 .withInput(messageInput) // submit is disabled while a request runs
-                                .withController(new **GridAIController(grid, databaseProvider)**)
+                                .withController(new **GridAiController(grid, queryExecutor)**)
                                 .build();
                         """);
     }

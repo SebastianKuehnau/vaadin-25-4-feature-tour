@@ -1,6 +1,6 @@
 package com.vaadin.devrel.featuretour.showcase.ai;
 
-import com.vaadin.flow.component.ai.provider.SpringAILLMProvider;
+import com.vaadin.flow.component.ai.provider.SpringAiLlmProvider;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.env.Environment;
@@ -47,7 +47,7 @@ public class AiSupport {
         return "anthropic".equals(provider) ? "Anthropic" : "OpenAI";
     }
 
-    public SpringAILLMProvider newProvider() {
-        return new SpringAILLMProvider(chatModel.getObject());
+    public SpringAiLlmProvider newProvider() {
+        return new SpringAiLlmProvider(chatModel.getObject());
     }
 }

@@ -51,6 +51,7 @@ public class UnderTheHoodView extends ShowcasePage {
                         "A slotted Card title now wins over cardTitle.",
                         "Date Picker calendar cells and Grid body cells have a new DOM: check custom CSS and tests.",
                         "Two-way signal bindings now require a write callback.",
-                        "String-based event data and filters are deprecated (see Declared JavaScript)."));
+                        "AI classes are renamed since 25.3: AIOrchestrator is now AiOrchestrator, DatabaseProvider is QueryExecutor.",
+                        "Browserless tests check JavaScript with ExecutedJavaScript instead of dumping the pending queue."));
     }
 }

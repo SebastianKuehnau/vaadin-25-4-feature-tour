@@ -21,12 +21,11 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.js.JsDefinition;
 import com.vaadin.flow.js.JsExpression;
+import com.vaadin.flow.js.JsInvokers;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.streams.DownloadHandler;
-
-import java.io.Serializable;
 
 @Route("media-and-native-form")
 @PageTitle("Media & Native Form")
@@ -35,7 +34,7 @@ import java.io.Serializable;
 public class MediaView extends ShowcasePage {
 
     @JsDefinition
-    public interface MediaJs extends Serializable {
+    public interface MediaJs extends JsInvokers {
         @JsExpression("this.currentTime = $0; this.play()")
         void seek(double seconds);
     }
@@ -46,7 +45,7 @@ public class MediaView extends ShowcasePage {
         super("Media & Native Form",
                 "New HTML components for the browser's own media players and forms. Media is served from a "
                         + "DownloadHandler that answers HTTP range requests, so players can seek.",
-                "https://vaadin.com/docs/next/components/html-elements");
+                "https://vaadin.com/docs/latest/components/html-elements");
 
         addVideoDemo();
         addAudioDemo();

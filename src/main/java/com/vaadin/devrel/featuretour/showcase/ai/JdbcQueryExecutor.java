@@ -1,6 +1,6 @@
 package com.vaadin.devrel.featuretour.showcase.ai;
 
-import com.vaadin.flow.component.ai.provider.DatabaseProvider;
+import com.vaadin.flow.component.ai.provider.QueryExecutor;
 import com.vaadin.flow.component.ai.provider.ToolException;
 
 import javax.sql.DataSource;
@@ -14,11 +14,11 @@ import java.util.Map;
  * Lets the grid and chart controllers query the sales table. The queries are
  * written by the LLM, so they run as a read-only database user.
  */
-class JdbcDatabaseProvider implements DatabaseProvider {
+class JdbcQueryExecutor implements QueryExecutor {
 
     private final transient DataSource readOnlyDataSource;
 
-    JdbcDatabaseProvider(DataSource readOnlyDataSource) {
+    JdbcQueryExecutor(DataSource readOnlyDataSource) {
         this.readOnlyDataSource = readOnlyDataSource;
     }
 

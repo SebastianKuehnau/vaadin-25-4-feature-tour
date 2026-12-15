@@ -18,29 +18,29 @@ import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.js.JsDefinition;
 import com.vaadin.flow.js.JsExpression;
+import com.vaadin.flow.js.JsInvokers;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.server.CspMode;
-import com.vaadin.flow.server.CspViolationException;
+import com.vaadin.flow.server.ContentSecurityPolicyMode;
+import com.vaadin.flow.server.ContentSecurityPolicyViolationException;
 import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.shared.Registration;
 import org.slf4j.LoggerFactory;
 
-import java.io.Serializable;
 import java.util.Arrays;
 
 @Route("strict-csp")
 @PageTitle("Strict CSP")
 @Menu(title = "Strict CSP", parent = SecurityArea.class, order = 1)
-@ShowcaseInfo(summary = "vaadin.csp=off|warn|strict: find and remove JavaScript sent as strings.", tiers = Tier.FREE)
+@ShowcaseInfo(summary = "vaadin.contentSecurityPolicy=off|warn|strict: find and remove JavaScript sent as strings.", tiers = Tier.FREE)
 public class StrictCspView extends ShowcasePage {
 
     /** The logger that WARN mode writes to. */
-    static final String REPORTER = "com.vaadin.flow.internal.CspViolationReporter";
+    static final String REPORTER = "com.vaadin.flow.internal.ContentSecurityPolicyViolationReporter";
 
     @JsDefinition
-    public interface TextJs extends Serializable {
+    public interface TextJs extends JsInvokers {
         @JsExpression("this.textContent = $0")
         void setText(String text);
     }
@@ -52,20 +52,20 @@ public class StrictCspView extends ShowcasePage {
     public StrictCspView() {
         super("Strict CSP",
                 "Flow can now run under a nonce-based Content-Security-Policy without 'unsafe-eval'. "
-                        + "Set vaadin.csp=warn to find every call that sends JavaScript as a string, fix them, then switch to strict.",
-                "https://vaadin.com/docs/next/flow/security/protections/content-security-policy");
+                        + "Set vaadin.contentSecurityPolicy=warn to find every call that sends JavaScript as a string, fix them, then switch to strict.",
+                "https://vaadin.com/docs/latest/flow/security/protections/content-security-policy");
 
         addModeDemo();
         addLegacyDemo();
-        addNote("Beta 2: Vaadin itself still sends string JavaScript in a few places, such as the event filters of "
-                + "double and single click listeners and keyboard shortcuts. Those throw in strict mode until they are "
-                + "changed, so try strict on a copy of your app first and keep warn for now.", true);
+        addNote("Strict mode is a preview. Chart options that take a JavaScript function as a string throw: use a format "
+                + "string or a ChartFunction. Add-ons that send strings throw too, unless you declare their strings in a "
+                + "@JsStringFallback interface. Run with warn first, then test a production build in strict mode.");
     }
 
     /** The configured CSP mode as a colored badge. */
     static class ModeBadge extends Badge {
-        ModeBadge(CspMode mode) {
-            super("vaadin.csp=" + mode.name().toLowerCase());
+        ModeBadge(ContentSecurityPolicyMode mode) {
+            super("vaadin.contentSecurityPolicy=" + mode.name().toLowerCase());
             addThemeVariants(switch (mode) {
                 case OFF -> BadgeVariant.CONTRAST;
                 case WARN -> BadgeVariant.WARNING;
@@ -78,13 +78,13 @@ public class StrictCspView extends ShowcasePage {
     static class ModeTable extends Table {
         ModeTable() {
             addClassName("csp-table");
-            addHeaderRow("Mode", "Development and production", "Production only");
-            addRowWithHeader("off", "Default. Nothing is checked.", "No header.");
+            addHeaderRow("Mode", "JavaScript sent as a string", "Header");
+            addRowWithHeader("off", "Default. Runs, nothing is checked.", "No header.");
             addRowWithHeader("warn",
-                    "String JavaScript runs, and each call site is logged once with a stack trace to your code.",
-                    "Same as dev. No header.");
-            addRowWithHeader("strict", "String JavaScript throws CspViolationException, in dev mode too.",
-                    "Also sends a nonce-based Content-Security-Policy header.");
+                    "Runs, and each call site is logged once with a stack trace to your code.",
+                    "Content-Security-Policy-Report-Only: the browser console lists what would be blocked.");
+            addRowWithHeader("strict", "Throws ContentSecurityPolicyViolationException, in development mode too.",
+                    "Enforced in production, report-only in development.");
         }
     }
 
@@ -94,14 +94,22 @@ public class StrictCspView extends ShowcasePage {
                 + " mode. Restart with VAADIN_CSP=off|warn|strict to switch.");
 
         addDemo("The current mode",
-                "The mode applies to development and production alike. The only difference is the header: in "
-                        + "development mode no header is sent, because the dev server and dev tools need eval.",
-                new VerticalLayout(new FlexLayout(new ModeBadge(config.getCspMode())), mode, new ModeTable()), """
+                "The mode applies to development and production alike. The only difference is in strict mode: "
+                        + "the browser enforces the nonce-based policy in production, and only reports in development.",
+                new VerticalLayout(new FlexLayout(new ModeBadge(config.getContentSecurityPolicyMode())), mode, new ModeTable()), """
                         # application.properties
-                        **vaadin.csp=warn**
+                        **vaadin.contentSecurityPolicy=warn**
 
-                        CspMode mode = VaadinService.getCurrent()
-                                .getDeploymentConfiguration().**getCspMode()**; // OFF, WARN or STRICT
+                        ContentSecurityPolicyMode mode = VaadinService.getCurrent()
+                                .getDeploymentConfiguration().**getContentSecurityPolicyMode()**; // OFF, WARN or STRICT
+
+                        // Allow another origin. This app loads its font from Google Fonts:
+                        event.addIndexHtmlRequestListener(response -> {
+                            ContentSecurityPolicy policy = response.**getContentSecurityPolicy()**; // null when off
+                            if (policy != null) {
+                                policy.**addSources("font-src", "https://fonts.gstatic.com")**;
+                            }
+                        });
                         """);
     }
 
@@ -114,7 +122,7 @@ public class StrictCspView extends ShowcasePage {
                 try {
                     target.getElement().executeJs("this.textContent = $0", "Set by a string, compiled in the browser");
                     status.setText("Ran. In warn mode the first call from this line is logged below.");
-                } catch (CspViolationException violation) {
+                } catch (ContentSecurityPolicyViolationException violation) {
                     status.setText("Blocked: " + violation.getClass().getSimpleName() + " (strict mode)");
                 }
             });
@@ -153,7 +161,7 @@ public class StrictCspView extends ShowcasePage {
                         }
 
                         **@JsDefinition**
-                        public interface TextJs extends Serializable {
+                        public interface TextJs extends JsInvokers {
                             **@JsExpression("this.textContent = $0")**
                             void setText(String text);
                         }

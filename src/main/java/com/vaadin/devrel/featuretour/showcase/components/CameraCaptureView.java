@@ -26,7 +26,7 @@ public class CameraCaptureView extends ShowcasePage {
         super("Camera Capture",
                 "Let phone users take a photo straight from your upload button, and combine the button with a drop zone "
                         + "and a file list that all share one UploadManager.",
-                "https://vaadin.com/docs/next/components/upload");
+                "https://vaadin.com/docs/latest/components/upload");
 
         addDemo("UploadButton.setCapture()",
                 "On phones, the button opens the camera directly: ENVIRONMENT for the back camera, USER for the front. "

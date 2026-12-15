@@ -26,7 +26,7 @@ public class ButtonView extends ShowcasePage {
         super("Double-Click Protection",
                 "DisableOnClickMode.UNTIL_RESPONSE disables the button on click and enables it again automatically "
                         + "with the next response, once the click listeners have run. Each listener here takes 2 seconds.",
-                "https://vaadin.com/docs/next/components/button");
+                "https://vaadin.com/docs/latest/components/button");
 
         var plain = new SlowSaveButton("Save (no protection)", "plain");
         var untilEnabled = new SlowSaveButton("Save (setDisableOnClick(true))", "until-enabled");

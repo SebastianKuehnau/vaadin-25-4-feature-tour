@@ -20,7 +20,7 @@ import com.vaadin.flow.server.menu.MenuEntry;
 @Layout
 public final class MainLayout extends AppLayout {
 
-    static final String RELEASE_NOTES = "https://github.com/vaadin/platform/releases/tag/25.4.0-beta2";
+    static final String RELEASE_NOTES = "https://github.com/vaadin/platform/releases/tag/25.4.0";
 
     MainLayout() {
         setPrimarySection(Section.DRAWER);

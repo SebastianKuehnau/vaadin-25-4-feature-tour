@@ -49,7 +49,7 @@ public class EverydayApiView extends ShowcasePage {
         super("Everyday API Upgrades",
                 "Typed, null-safe APIs for things almost every app does: time zones, optional values, "
                         + "component trees and links. Helper code you used to write yourself is no longer needed.",
-                "https://vaadin.com/docs/next/flow/binding-data/components-binder-validation");
+                "https://vaadin.com/docs/latest/flow/binding-data/components-binder-validation");
 
         addTimeZoneDemo();
         addConverterDemo();

@@ -16,6 +16,7 @@ import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.js.JsDefinition;
 import com.vaadin.flow.js.JsExpression;
+import com.vaadin.flow.js.JsInvokers;
 import com.vaadin.flow.router.BeforeLeaveEvent;
 import com.vaadin.flow.router.BeforeLeaveObserver;
 import com.vaadin.flow.router.Menu;
@@ -26,7 +27,6 @@ import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.shared.Registration;
 import com.vaadin.flow.signals.local.ValueSignal;
 
-import java.io.Serializable;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -39,7 +39,7 @@ public class LifecycleView extends ShowcasePage implements BeforeLeaveObserver {
 
     /** Follows the client engine's requests in the browser, without a server round trip. */
     @JsDefinition
-    public interface RoundTripJs extends Serializable {
+    public interface RoundTripJs extends JsInvokers {
         @JsExpression("""
                 const out = this;
                 for (const client of Object.values(window.Vaadin?.Flow?.clients ?? {})) {
@@ -79,7 +79,7 @@ public class LifecycleView extends ShowcasePage implements BeforeLeaveObserver {
                 "The service event bus from 25.3 now also reports the start and end of every request and navigation, with "
                         + "outcome, duration and handler. In the browser, the client engine fires events for each request "
                         + "and server message. Observability Kit uses the same events.",
-                "https://vaadin.com/docs/next/flow/advanced/session-lock-and-rpc-listeners");
+                "https://vaadin.com/docs/latest/flow/advanced/session-lock-and-rpc-listeners");
         this.recorder = recorder;
 
         addDashboard();

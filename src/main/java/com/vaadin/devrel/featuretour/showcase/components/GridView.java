@@ -40,7 +40,7 @@ public class GridView extends ShowcasePage {
         super("Smarter Grid",
                 "Multi-select by clicking anywhere on a row, not just the checkbox. Find a column by its sort property, "
                         + "and build context menus that know which column was clicked.",
-                "https://vaadin.com/docs/next/components/grid");
+                "https://vaadin.com/docs/latest/components/grid");
 
         addRowClickDemo();
         addSortPropertyDemo();

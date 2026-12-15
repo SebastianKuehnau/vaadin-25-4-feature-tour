@@ -17,7 +17,7 @@ public class CopilotView extends ShowcasePage {
         super("Copilot 25.4",
                 "No live demo here: Copilot is the demo. This app runs in development mode, so open Copilot with the "
                         + "button at the bottom right and try these on the pages of this tour.",
-                "https://vaadin.com/docs/next/tools/copilot");
+                "https://vaadin.com/docs/latest/tools/copilot");
 
         add(new GuideCards()
                 .card("Browserless tests from the UI test recorder",

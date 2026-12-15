@@ -5,6 +5,11 @@ COPY --from=jq-stage /jq /usr/bin/jq
 # Test that jq works after copying
 RUN jq --version
 
+# The Node.js 26 binaries used by the Vaadin frontend build need libatomic
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libatomic1 && \
+    rm -rf /var/lib/apt/lists/*
+
 ENV HOME=/app
 RUN mkdir -p $HOME
 WORKDIR $HOME

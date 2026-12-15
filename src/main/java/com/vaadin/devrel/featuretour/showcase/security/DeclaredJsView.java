@@ -16,12 +16,11 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.dom.DomEventFilter;
 import com.vaadin.flow.js.JsDefinition;
 import com.vaadin.flow.js.JsExpression;
+import com.vaadin.flow.js.JsInvokers;
 import com.vaadin.flow.js.JsSnippets;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-
-import java.io.Serializable;
 
 @Route("declared-javascript")
 @PageTitle("Declared JavaScript")
@@ -29,9 +28,9 @@ import java.io.Serializable;
 @ShowcaseInfo(summary = "@JsDefinition, typed JavaScriptResult<T>, event data paths and declared filters.", tiers = Tier.FREE)
 public class DeclaredJsView extends ShowcasePage {
 
-    /** JavaScript called from the server. Bundled at build time, called by id. */
+    /** JavaScript that runs when a method is called: JsInvokers. Bundled at build time, called by id. */
     @JsDefinition
-    public interface ClipboardJs extends Serializable {
+    public interface ClipboardJs extends JsInvokers {
         @JsExpression("return navigator.clipboard.writeText($0).then(() => true, () => false)")
         JavaScriptResult<Boolean> copy(String text);
 
@@ -43,9 +42,9 @@ public class DeclaredJsView extends ShowcasePage {
     public record Viewport(int width, int height, String language) {
     }
 
-    /** Event filters, created on the server with JsSnippets. */
+    /** Event filters that are only passed on to the browser: JsSnippets. */
     @JsDefinition
-    public interface KeyFilters extends Serializable {
+    public interface KeyFilters extends JsSnippets {
         @JsExpression("return event.key === $0 && !event.repeat;")
         DomEventFilter isKey(String key);
     }
@@ -59,7 +58,7 @@ public class DeclaredJsView extends ShowcasePage {
         super("Declared JavaScript",
                 "Declare JavaScript in a Java interface with @JsDefinition and @JsExpression. It is collected into the "
                         + "bundle at build time, so the browser never compiles a string, and calls return typed values.",
-                "https://vaadin.com/docs/next/flow/security/protections/content-security-policy");
+                "https://vaadin.com/docs/latest/flow/component-internals/element-api/calling-javascript");
 
         addClipboardDemo();
         addKeyFilterDemo();
@@ -101,7 +100,7 @@ public class DeclaredJsView extends ShowcasePage {
                         + "well become a Java record: the value is converted with Jackson.",
                 new VerticalLayout(row, copyStatus), """
                         **@JsDefinition**
-                        public interface ClipboardJs extends Serializable {
+                        public interface ClipboardJs extends **JsInvokers** {
                             **@JsExpression**("return navigator.clipboard.writeText($0).then(() => true, () => false)")
                             **JavaScriptResult<Boolean>** copy(String text);
 
@@ -153,11 +152,11 @@ public class DeclaredJsView extends ShowcasePage {
     private void addKeyFilterDemo() {
         var log = new CommandLog();
         addDemo("Event data paths and declared filters",
-                "The filter is declared once and created with an argument per listener. The value of the field travels "
+                "JavaScript that is passed on instead of run extends JsSnippets. The filter is declared once and created with an argument per listener. The value of the field travels "
                         + "with the event as a property path, which the browser reads without compiling anything.",
                 new VerticalLayout(new CommandField(log), log), """
                         @JsDefinition
-                        public interface KeyFilters extends Serializable {
+                        public interface KeyFilters extends **JsSnippets** {
                             @JsExpression("return event.key === $0 && !event.repeat;")
                             **DomEventFilter** isKey(String key);
                         }
@@ -177,7 +176,7 @@ public class DeclaredJsView extends ShowcasePage {
 
     private void addComparison() {
         var compare = new Div(
-                CompareColumn.code("Before 25.4 (deprecated, needs 'unsafe-eval')", """
+                CompareColumn.code("JavaScript as strings (needs 'unsafe-eval')", """
                         element.executeJs(
                             "return navigator.clipboard.writeText($0)", text)
                           .then(Boolean.class, ok -> ...);
@@ -197,8 +196,8 @@ public class DeclaredJsView extends ShowcasePage {
                         """));
         compare.addClassName("compare-grid");
         addDemo("Old vs. new",
-                "The string variants still work, but setFilter(String) and addEventData(String) are deprecated since "
-                        + "25.4, and vaadin.csp=warn reports every call site that still uses them.",
+                "The string variants are still supported in apps without a strict policy. "
+                        + "vaadin.contentSecurityPolicy=warn reports the call sites that use them.",
                 compare, "");
     }
 }

@@ -22,7 +22,7 @@ public class NowStableView extends ShowcasePage {
         super("Now Stable",
                 "Switch and Breadcrumbs, introduced in 25.3, are production ready in 25.4 and no longer need a feature "
                         + "flag. This app uses no flag for them: see vaadin-featureflags.properties.",
-                "https://vaadin.com/docs/next/components/switch");
+                "https://vaadin.com/docs/latest/components/switch");
 
         var notifications = new Switch("Email notifications", true);
         notifications.setTestId("stable-switch");

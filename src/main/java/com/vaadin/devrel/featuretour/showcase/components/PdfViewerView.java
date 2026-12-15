@@ -33,7 +33,7 @@ public class PdfViewerView extends ShowcasePage {
         super("PDF Viewer",
                 "Shows PDF documents inside the application, with page navigation, zoom and a toolbar. Tagged PDFs "
                         + "expose their structure to screen readers.",
-                "https://vaadin.com/docs/next/components/pdf-viewer");
+                "https://vaadin.com/docs/latest/components/pdf-viewer");
 
         addNote("Preview: enabled with com.vaadin.experimental.pdfViewerComponent=true in "
                 + "src/main/resources/vaadin-featureflags.properties. A Vaadin license is needed (a trial works).");

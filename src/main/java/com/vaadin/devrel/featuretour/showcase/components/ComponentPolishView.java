@@ -32,7 +32,7 @@ public class ComponentPolishView extends ShowcasePage {
         super("Component Polish",
                 "Heading levels and descriptions for screen reader users, jumping to the tab that holds an invalid field, "
                         + "reading a notification's text and new Slider variants.",
-                "https://vaadin.com/docs/next/components/dialog");
+                "https://vaadin.com/docs/latest/components/dialog");
 
         addHeadingDemo();
         addTabSheetDemo();

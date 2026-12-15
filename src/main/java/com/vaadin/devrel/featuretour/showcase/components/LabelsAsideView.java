@@ -42,7 +42,7 @@ public class LabelsAsideView extends ShowcasePage {
         super("Forms: Labels Aside",
                 "The LABEL_ASIDE theme variant puts a field's label next to the input instead of above it, on its own, "
                         + "without a Form Layout. Form Layout gets a label text alignment setting for its labels aside mode.",
-                "https://vaadin.com/docs/next/components/form-layout");
+                "https://vaadin.com/docs/latest/components/form-layout");
 
         addFieldsDemo();
         addFormLayoutDemo();

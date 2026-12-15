@@ -20,7 +20,7 @@ public class StylingView extends ShowcasePage {
     public StylingView() {
         super("Styling",
                 "Load a style sheet into a CSS cascade layer, so your own styles always win over it.",
-                "https://vaadin.com/docs/next/styling/stylesheets");
+                "https://vaadin.com/docs/latest/styling/stylesheets");
 
         addLayerDemo();
     }

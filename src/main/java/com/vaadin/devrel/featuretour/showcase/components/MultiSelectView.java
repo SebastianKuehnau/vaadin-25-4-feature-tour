@@ -28,7 +28,7 @@ public class MultiSelectView extends ShowcasePage {
         super("Multi-Select Combo Box",
                 "A Select all button above the items selects or deselects all of them, or only the ones that match "
                         + "the filter you typed.",
-                "https://vaadin.com/docs/next/components/multi-select-combo-box");
+                "https://vaadin.com/docs/latest/components/multi-select-combo-box");
 
         addInMemoryDemo();
         addLazyDemo();
